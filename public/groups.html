@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Groups · Study Groups</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/groups" class="brand">Study Groups</a>
+      <nav aria-label="Main navigation" class="nav-links">
+        <span id="user-greeting" class="muted"></span>
+        <a href="/groups" class="btn" aria-current="page">Groups</a>
+        <a href="/groups/new" class="btn btn-primary">New group</a>
+        <button type="button" id="toggle-mcp-btn" class="btn">MCP token</button>
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button type="button" class="btn" data-signout>Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container stack">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h1>Available study groups</h1>
+        <p class="muted">Browse course study groups, filter by topic tag, and join open seats.</p>
+      </div>
+    </div>
+
+    <section id="mcp-panel" class="card stack hidden" aria-labelledby="mcp-heading">
+      <div class="row" style="justify-content:space-between;">
+        <h2 id="mcp-heading" style="margin:0;">Personal MCP session token</h2>
+        <button type="button" id="close-mcp-btn" class="btn">Close</button>
+      </div>
+      <p class="muted" style="margin:0;">
+        Set <code>MCP_TOKEN</code> to use the Study Groups MCP server as your own account (never as an admin).
+      </p>
+      <div class="row">
+        <button type="button" id="mint-mcp-btn" class="btn btn-primary">Generate personal token</button>
+      </div>
+      <div id="mcp-token-output" class="mono-box hidden" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-label="Filter study groups">
+      <form id="filter-form" class="filter-bar">
+        <div class="field">
+          <label for="filter-search">Search title or description</label>
+          <input id="filter-search" type="search" placeholder="e.g. indexing, REST, exam">
+        </div>
+        <div class="field">
+          <label for="filter-course">Course</label>
+          <select id="filter-course">
+            <option value="">All courses</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-tag">AI summary tag</label>
+          <select id="filter-tag">
+            <option value="">All tags</option>
+            <option value="algorithms">algorithms</option>
+            <option value="databases">databases</option>
+            <option value="web-dev">web-dev</option>
+            <option value="networking">networking</option>
+            <option value="exam-prep">exam-prep</option>
+            <option value="homework">homework</option>
+            <option value="architecture">architecture</option>
+            <option value="testing">testing</option>
+            <option value="ai-agents">ai-agents</option>
+            <option value="general">general</option>
+          </select>
+        </div>
+      </form>
+    </section>
+
+    <div id="action-banner" class="alert hidden" role="status" aria-live="polite"></div>
+
+    <section id="groups-loading" class="stack" aria-live="polite">
+      <p class="muted">Loading study groups...</p>
+      <div class="skeleton-grid" aria-hidden="true">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </section>
+
+    <section id="groups-error" class="state-panel hidden" role="alert">
+      <h2>Could not load study groups</h2>
+      <p id="groups-error-text"></p>
+      <button type="button" id="retry-groups-btn" class="btn btn-primary">Try again</button>
+    </section>
+
+    <section id="groups-empty" class="state-panel hidden">
+      <h2>No study groups found</h2>
+      <p>Study groups let students collaborate on coursework and schedule sessions together. Create a new group or clear your filters to see all open groups.</p>
+      <div class="row">
+        <a href="/groups/new" class="btn btn-primary">Create a study group</a>
+        <button type="button" id="clear-filters-btn" class="btn">Clear filters</button>
+      </div>
+    </section>
+
+    <section id="groups-list" class="grid hidden" aria-label="Study groups list"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Study Groups · Web Development Course Project</div>
+  </footer>
+  <script type="module" src="/js/groups.js"></script>
+</body>
+</html>

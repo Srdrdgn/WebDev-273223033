@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Study Group · Study Groups</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/groups" class="brand">Study Groups</a>
+      <nav aria-label="Main navigation" class="nav-links">
+        <a href="/groups" class="btn">Groups</a>
+        <a href="/groups/new" class="btn btn-primary" aria-current="page">New group</a>
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button type="button" class="btn" data-signout>Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="auth-shell card stack" style="max-width:620px;" aria-labelledby="new-group-heading">
+      <div>
+        <h1 id="new-group-heading">Create a study group</h1>
+        <p class="muted">Set up a group for your course and invite classmates to join.</p>
+      </div>
+
+      <div id="new-group-loading" class="alert alert-info" aria-live="polite">Loading courses...</div>
+      <div id="new-group-status" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+
+      <form id="new-group-form" class="stack hidden">
+        <div class="field">
+          <label for="group-course">Course</label>
+          <select id="group-course" required></select>
+        </div>
+        <div class="field">
+          <label for="group-title">Group title</label>
+          <input id="group-title" type="text" minlength="3" required placeholder="e.g. Midterm Graph Algorithms Prep">
+        </div>
+        <div class="field">
+          <label for="group-description">Description</label>
+          <textarea id="group-description" placeholder="What will your group focus on?"></textarea>
+        </div>
+        <div class="field">
+          <label for="group-max">Maximum members</label>
+          <input id="group-max" type="number" min="1" max="100" value="6" required>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <a href="/groups" class="btn">Back to groups</a>
+          <button type="submit" id="create-group-btn" class="btn btn-primary">Create study group</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Study Groups · Web Development Course Project</div>
+  </footer>
+  <script type="module" src="/js/new-group.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In · Study Groups</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/login" class="brand">Study Groups</a>
+      <nav aria-label="Header controls" class="nav-links">
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="auth-shell card stack" aria-labelledby="auth-heading">
+      <div>
+        <h1 id="auth-heading">Sign in to Study Groups</h1>
+        <p class="muted">Join course study groups, schedule sessions, and summarize notes.</p>
+      </div>
+
+      <div id="auth-status" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+
+      <div class="tabs" role="tablist" aria-label="Authentication mode">
+        <button type="button" role="tab" id="tab-signin" class="btn" aria-selected="true" aria-controls="panel-signin">
+          Sign in
+        </button>
+        <button type="button" role="tab" id="tab-register" class="btn" aria-selected="false" aria-controls="panel-register">
+          Create account
+        </button>
+      </div>
+
+      <form id="panel-signin" class="stack" role="tabpanel" aria-labelledby="tab-signin">
+        <div class="field">
+          <label for="login-email">Email address</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" id="login-submit" class="btn btn-primary">Sign in with email</button>
+      </form>
+
+      <form id="panel-register" class="stack hidden" role="tabpanel" aria-labelledby="tab-register">
+        <div class="field">
+          <label for="reg-name">Full name</label>
+          <input id="reg-name" name="name" type="text" autocomplete="name" minlength="2" required>
+        </div>
+        <div class="field">
+          <label for="reg-email">Email address</label>
+          <input id="reg-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="reg-password">Password (minimum 8 characters)</label>
+          <input id="reg-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        </div>
+        <button type="submit" id="register-submit" class="btn btn-primary">Create account</button>
+      </form>
+
+      <hr style="width:100%; border:0; border-top:1px solid var(--border); margin:0;">
+
+      <div class="stack">
+        <a href="/api/auth/google" class="btn">Continue with Google</a>
+        <p class="muted" style="margin:0;">
+          Accounts using the same verified email address are linked automatically to one profile.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Study Groups · Web Development Course Project</div>
+  </footer>
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

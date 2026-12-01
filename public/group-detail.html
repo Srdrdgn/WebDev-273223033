@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group Details · Study Groups</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/groups" class="brand">Study Groups</a>
+      <nav aria-label="Main navigation" class="nav-links">
+        <a href="/groups" class="btn">Groups</a>
+        <a href="/groups/new" class="btn btn-primary">New group</a>
+        <button type="button" class="btn" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button type="button" class="btn" data-signout>Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container stack">
+    <div id="detail-banner" class="alert hidden" role="status" aria-live="polite"></div>
+
+    <section id="detail-loading" class="state-panel" aria-live="polite">
+      <h2>Loading study group...</h2>
+      <p class="muted">Fetching roster, upcoming sessions, and saved notes.</p>
+    </section>
+
+    <section id="detail-error" class="state-panel hidden" role="alert">
+      <h2>Could not load this study group</h2>
+      <p id="detail-error-text"></p>
+      <div class="row">
+        <button type="button" id="retry-detail-btn" class="btn btn-primary">Try again</button>
+        <a href="/groups" class="btn">Back to groups</a>
+      </div>
+    </section>
+
+    <div id="detail-content" class="stack hidden">
+      <section class="card stack">
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <span id="group-course-badge" class="badge"></span>
+            <span id="group-slots-badge" class="badge"></span>
+          </div>
+          <div id="group-actions" class="row"></div>
+        </div>
+        <h1 id="group-title"></h1>
+        <p id="group-desc" class="muted"></p>
+      </section>
+
+      <div class="split-grid">
+        <section class="card stack" aria-labelledby="sessions-heading">
+          <h2 id="sessions-heading">Study sessions</h2>
+          <div id="sessions-empty" class="alert alert-info hidden">
+            No sessions scheduled yet. The group organizer can schedule the first session below.
+          </div>
+          <div id="sessions-list" class="stack"></div>
+
+          <form id="session-form" class="stack hidden" aria-labelledby="schedule-heading">
+            <h3 id="schedule-heading">Schedule a session</h3>
+            <div id="session-error" class="alert alert-error hidden" role="alert"></div>
+            <div class="field">
+              <label for="session-title">Session title</label>
+              <input id="session-title" type="text" minlength="3" required>
+            </div>
+            <div class="field">
+              <label for="session-start">Start time</label>
+              <input id="session-start" type="datetime-local" required>
+            </div>
+            <div class="field">
+              <label for="session-end">End time</label>
+              <input id="session-end" type="datetime-local" required>
+            </div>
+            <button type="submit" id="session-submit" class="btn btn-primary">Schedule session</button>
+          </form>
+        </section>
+
+        <section class="card stack" aria-labelledby="roster-heading">
+          <h2 id="roster-heading">Member roster</h2>
+          <div id="roster-empty" class="alert alert-info hidden">
+            No students have joined this study group yet.
+          </div>
+          <div id="roster-table-wrap" class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Joined</th>
+                </tr>
+              </thead>
+              <tbody id="roster-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="card stack" aria-labelledby="notes-heading">
+        <div class="row" style="justify-content:space-between;">
+          <h2 id="notes-heading" style="margin:0;">Session notes &amp; AI summary</h2>
+          <span id="summary-source-badge" class="badge hidden"></span>
+        </div>
+        <p class="muted">
+          Paste notes from your study session to extract a 3-bullet summary and topic tags using Gemini 2.5 Flash.
+          Only the notes text below is sent to the model provider.
+        </p>
+
+        <div id="summary-thinking" class="alert alert-info hidden" role="status" aria-live="polite">
+          Thinking — summarizing notes with Gemini...
+        </div>
+        <div id="summary-warning" class="alert alert-warning hidden" role="status" aria-live="polite"></div>
+
+        <div id="summary-output" class="stack hidden">
+          <h3>Summary</h3>
+          <ul id="summary-bullets" style="margin:0; padding-left:var(--space-5);"></ul>
+          <div id="summary-tags" class="row"></div>
+        </div>
+
+        <form id="notes-form" class="stack">
+          <div class="field">
+            <label for="notes-input">Study notes</label>
+            <textarea id="notes-input" placeholder="Paste key concepts, questions, or action items from the session..."></textarea>
+          </div>
+          <div class="row">
+            <button type="submit" id="summarize-btn" class="btn btn-primary">Summarize notes with AI</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Study Groups · Web Development Course Project</div>
+  </footer>
+  <script type="module" src="/js/group-detail.js"></script>
+</body>
+</html>
