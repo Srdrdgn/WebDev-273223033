@@ -10,6 +10,7 @@ import {
   registerLocalUser,
   loginLocalUser,
   loginWithOAuth,
+  exchangeGoogleCodeForUser,
 } from '../services/auth.js';
 import {
   listCourses,
@@ -207,6 +208,36 @@ test('auth service: password hashing, session lifecycle, register, login, and OA
   } finally {
     restore();
   }
+
+  // OAuth code exchange failure branches (token & profile errors)
+  const failedTokenRes = await exchangeGoogleCodeForUser({
+    code: 'bad-code',
+    redirectUri: 'http://localhost:3000/api/auth/google/callback',
+    clientId: 'client-id',
+    clientSecret: 'client-secret',
+    fetchImpl: async () => ({ ok: false }),
+  });
+  assert.strictEqual(
+    failedTokenRes.errorRedirect,
+    '/login?error=Could+not+complete+Google+sign-in.+Please+try+again.',
+  );
+
+  const failedProfileRes = await exchangeGoogleCodeForUser({
+    code: 'good-code',
+    redirectUri: 'http://localhost:3000/api/auth/google/callback',
+    clientId: 'client-id',
+    clientSecret: 'client-secret',
+    fetchImpl: async (url) => {
+      if (String(url).includes('/token')) {
+        return { ok: true, json: async () => ({ access_token: 'access-123' }) };
+      }
+      return { ok: false };
+    },
+  });
+  assert.strictEqual(
+    failedProfileRes.errorRedirect,
+    '/login?error=Could+not+read+your+Google+profile.',
+  );
 });
 
 test('groups service: courses, filtering, detail, roster auth, CRUD, join/leave, notes saving', async () => {

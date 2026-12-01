@@ -10,8 +10,8 @@ import {
 } from '../middleware/auth.js';
 import {
   createSessionToken,
+  exchangeGoogleCodeForUser,
   loginLocalUser,
-  loginWithOAuth,
   registerLocalUser,
   revokeSessionToken,
 } from '../../services/auth.js';
@@ -110,40 +110,19 @@ export function createAuthRouter({ fetchImpl = fetch } = {}) {
       res.clearCookie(OAUTH_STATE_COOKIE, { path: '/' });
 
       const redirectUri = `${config.publicBaseUrl.replace(/\/$/, '')}/api/auth/google/callback`;
-      const tokenRes = await fetchImpl('https://oauth2.googleapis.com/token', {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          code: String(code),
-          client_id: config.googleClientId,
-          client_secret: config.googleClientSecret,
-          redirect_uri: redirectUri,
-          grant_type: 'authorization_code',
-        }),
+      const authResult = await exchangeGoogleCodeForUser({
+        code,
+        redirectUri,
+        clientId: config.googleClientId,
+        clientSecret: config.googleClientSecret,
+        fetchImpl,
       });
 
-      if (!tokenRes.ok) {
-        return res.redirect('/login?error=Could+not+complete+Google+sign-in.+Please+try+again.');
+      if (authResult.errorRedirect) {
+        return res.redirect(authResult.errorRedirect);
       }
-      const tokenData = await tokenRes.json();
 
-      const profileRes = await fetchImpl('https://openidconnect.googleapis.com/v1/userinfo', {
-        headers: { Authorization: `Bearer ${tokenData.access_token}` },
-      });
-      if (!profileRes.ok) {
-        return res.redirect('/login?error=Could+not+read+your+Google+profile.');
-      }
-      const profile = await profileRes.json();
-
-      const { token } = await loginWithOAuth({
-        provider: 'google',
-        providerUserId: profile.sub,
-        email: profile.email,
-        emailVerified: Boolean(profile.email_verified),
-        name: profile.name,
-      });
-
-      setSessionCookie(res, token);
+      setSessionCookie(res, authResult.token);
       return res.redirect('/groups');
     } catch (err) {
       if (err.status && err.status < 500) {

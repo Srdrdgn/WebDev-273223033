@@ -159,3 +159,47 @@ export async function loginWithOAuth({ provider, providerUserId, email, emailVer
   const token = await createSessionToken(user.id);
   return { user, token };
 }
+
+export async function exchangeGoogleCodeForUser({
+  code,
+  redirectUri,
+  clientId,
+  clientSecret,
+  fetchImpl = fetch,
+}) {
+  const tokenRes = await fetchImpl('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code: String(code),
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      grant_type: 'authorization_code',
+    }),
+  });
+
+  if (!tokenRes.ok) {
+    return { errorRedirect: '/login?error=Could+not+complete+Google+sign-in.+Please+try+again.' };
+  }
+
+  const tokenData = await tokenRes.json();
+  const profileRes = await fetchImpl('https://openidconnect.googleapis.com/v1/userinfo', {
+    headers: { Authorization: `Bearer ${tokenData.access_token}` },
+  });
+
+  if (!profileRes.ok) {
+    return { errorRedirect: '/login?error=Could+not+read+your+Google+profile.' };
+  }
+
+  const profile = await profileRes.json();
+  const result = await loginWithOAuth({
+    provider: 'google',
+    providerUserId: profile.sub,
+    email: profile.email,
+    emailVerified: Boolean(profile.email_verified),
+    name: profile.name,
+  });
+
+  return { token: result.token };
+}

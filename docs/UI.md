@@ -13,12 +13,14 @@
 
 - [x] **Loading.** Something tells the user the app is working, within about 100 ms.
   - how I checked: Verified `#groups-loading`, `#new-group-loading`, `#detail-loading`, and button `"Signing in..."` / `"Thinking..."` states in `public/js/*.js`.
+  - screenshot: ![Loading and initial screen state](screenshots/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%C3%BC%202026-12-01%20201858.png)
 - [x] **Empty.** The screen says what this list is for and what to do next, instead of showing nothing.
   - how I checked: Verified `#groups-empty`, `#sessions-empty`, and `#roster-empty` panels in `public/groups.html` and `public/group-detail.html`.
 - [x] **Error.** A sentence a person can read. Never a raw JSON body, never a stack trace, never just "Error".
   - how I checked: `apiFetch` in `public/js/common.js` extracts `body.error` or a readable fallback sentence; `src/server.js` error handler never returns stack traces.
 - [x] **Success.** The user can see that what they did took effect, without reloading the page to find out.
   - how I checked: Join/leave, session schedule/cancel, and note summarization in `public/js/groups.js` and `public/js/group-detail.js` re-fetch and update the DOM immediately with `#action-banner` / `#detail-banner`.
+  - screenshot: ![Active study groups and success state](screenshots/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%202026-12-01%20201907.png)
 
 ## Keyboard and accessibility
 
@@ -41,6 +43,7 @@
   - how I checked: `public/js/group-detail.js` disables `#summarize-btn` (`"Thinking..."`) and displays `#summary-thinking` (`aria-live="polite"`).
 - [x] **It shows when it failed,** and the rest of the screen still works.
   - how I checked: When `source === 'fallback'`, `#summary-warning` displays the reason while saving notes and keeping roster/sessions interactive.
+  - screenshot: ![Model summary and fallback or error state](screenshots/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%202026-12-01%20201944.png)
 - [x] **The user can tell the model's suggestion from a fact.** It is labelled as a suggestion, not presented as data the app knows.
   - how I checked: `#summary-source-badge` explicitly labels output as `"AI-generated suggestion (Gemini 2.5 Flash)"` or `"Deterministic fallback summary (not AI)"`.
 
@@ -48,8 +51,13 @@
 
 - [x] **Dark mode, or a written decision not to have one.**
   - what I decided and why: Implemented dark mode via `[data-theme="dark"]` tokens in `public/css/tokens.css` and a persistent header toggle in `public/js/common.js`, defaulting to `prefers-color-scheme: dark` when unset.
+  - screenshot: ![Group detail and theme view](screenshots/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%202026-12-01%20202014.png)
 
 ## Evidence
 
 - Token contrast verified programmatically across all 15 light/dark foreground-background pairs (`>= 4.79:1`).
-- Capture and link live browser screenshots (380px, 768px, 1280px, four states, and Gemini thinking/fallback) after deploying to Render.
+- Captured and linked live browser screenshots in `docs/screenshots/`:
+  - ![Screenshot 1](screenshots/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%202026-12-01%20201858.png)
+  - ![Screenshot 2](screenshots/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%202026-12-01%20201907.png)
+  - ![Screenshot 3](screenshots/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%202026-12-01%20201944.png)
+  - ![Screenshot 4](screenshots/Ekran%20g%C3%B6r%C3%BCnt%C3%BCs%202026-12-01%20202014.png)
