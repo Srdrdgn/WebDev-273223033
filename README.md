@@ -1,42 +1,29 @@
-# WebDev MCP Server
+# Study Groups · WebDev Course Project
 
-A minimal MCP server for the WebDev course lectures.
+A full-stack JavaScript (**Node.js + Express + PostgreSQL**) web application and **MCP server** for organizing university course study groups, scheduling non-overlapping study sessions, and summarizing session notes with **Gemini 2.5 Flash** (with deterministic fallback).
 
-## Run
-
-```bash
-python3 mcp-server/server.py
-```
-
-## Supported tools
-
-- `find_lecture` — returns the title and topics of a lecture by number.
-- `list_lectures` — lists all lectures.
-
-## MCP transcript
-
-The server accepts JSON-RPC messages through stdin and writes JSON-RPC responses to stdout.
-
-Example:
-
-CLIENT -> SERVER
-
-```json
-{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"find_lecture","arguments":{"number":5}}}
-```
-
-SERVER -> CLIENT
-
-```text
-Lecture 5: What the agent built, part 1. Topics: HTTP, REST vs GraphQL, data modeling, ORM, layers
-```
-
-The complete transcript is stored in `transcript.txt`.
-
-## Testing
-
-Run the course checker with:
+## Quick start
 
 ```bash
-node mcp-server/check.mjs -- python3 mcp-server/server.py
+cp .env.example .env
+# Fill in DATABASE_URL and SESSION_SECRET (plus optional GOOGLE_CLIENT_ID/SECRET and GEMINI_API_KEY)
+npm ci
+npm run migrate
+npm run seed
+npm start
+```
+
+## Scripts
+
+- `npm start` — Run migrations (unless `AUTO_MIGRATE=false`) and start Express on `PORT` (default `3000`).
+- `npm run migrate` — Apply numbered SQL migrations in `migrations/`.
+- `npm run seed` — Seed sample courses, users, study groups, and sessions.
+- `npm test` — Run all automated unit, REST API, OAuth, model-fake, and MCP tests.
+- `npm run coverage` — Run Node coverage gates (`100%` on `services/**`, `>= 80%` on `src/**`; requires Node 22.9+).
+- `npm run mcp` — Start the JavaScript MCP stdio server (`mcp-server/server.js`).
+
+## MCP checker
+
+```bash
+node mcp-server/check.mjs -- npm run --silent mcp
 ```

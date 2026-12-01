@@ -3,51 +3,45 @@
 Read this file at the start of every session. Keep it short and correct; update it when the project changes.
 
 ## Project
-<!-- One or two sentences: what the app does and for whom. Link SPEC.md. -->
-See `SPEC.md` for goals, non-goals and acceptance criteria.
+Study Groups web application for university students: browse/create study groups, manage memberships, schedule non-overlapping sessions, and summarize study notes with Gemini 2.5 Flash. See `SPEC.md` for goals, non-goals, and acceptance criteria.
 
 ## Commands
-<!-- How to install, run, test. Keep these exact and working. -->
-- Install: npm install
-- Run: npm start
-- Test: npm test
-- Coverage: npm test -- --coverage
-- MCP server: python3 mcp-server/server.py
+- Install: `npm ci`
+- Run: `npm start`
+- Migrate: `npm run migrate`
+- Seed demo data: `npm run seed`
+- Test: `npm test`
+- Coverage: `npm run coverage`
+- MCP server: `npm run mcp` (`node mcp-server/server.js`)
 
 ## Conventions
-<!-- Folder layout, naming, where business rules live, how errors are returned to the client. -->
-- Follow strict layer separation: HTTP routes call services, services handle business logic, data access interacts with PostgreSQL.
-- Always validate user input and handle errors gracefully with deterministic fallbacks.
+- Follow strict layer separation: HTTP routes in `src/routes/` call `services/`, services hold all business and ownership rules, and `db.js` executes parameterized PostgreSQL queries.
+- Always validate user input and throw typed `AppError` subclasses (`services/errors.js`) mapped cleanly in `src/server.js`.
 
 ## Layers
-<!-- Fill in the file or folder for each layer. -->
 Requests arrive two ways and both end in the same place:
 
-- HTTP route handler → service → data access → database
-- MCP tool → **the same service** → data access → database
+- HTTP route handler (`src/routes/`) → service (`services/`) → `db.js` → PostgreSQL
+- MCP tool (`mcp-server/server.js`) → **the same service (`services/`)** → `db.js` → PostgreSQL
 
-A route handler reads the request and turns a result into a status code. A service holds the
-rules and knows nothing about HTTP or about MCP. Only the data layer writes SQL. An MCP tool
-that talks to the database directly is a second, unguarded way into your data: never add one.
+A route handler reads the request and turns a result into a status code. A service holds the rules and knows nothing about HTTP or about MCP. Never add an MCP tool that queries `db.js` directly.
 
 ## The model feature
-<!-- Provider, env var, and the call site. -->
-- The provider is named in exactly one file:
-- The key comes from an environment variable and is never committed or logged.
-- Every call has a timeout and a deterministic fallback, so the app still works when the provider is down or rate-limited.
-- The model's output is re-checked against real data before anything is saved or shown.
-- Tests never call the provider: they pass in a fake client.
+- The provider (`generativelanguage.googleapis.com`) is named in exactly one file: `services/summary.js`.
+- The key (`GEMINI_API_KEY`) comes from an environment variable and is never committed or logged.
+- Every call has a 4,000 ms `AbortController` timeout and a deterministic local fallback when the key is missing, rate-limited (429), or down.
+- The model's output is validated against JSON structure and `ALLOWED_TAGS` before anything is saved or shown.
+- Tests pass in fake clients or mock `fetch` and never hit the live Gemini API.
 
 ## The MCP server
-<!-- Where it lives and how it authenticates. -->
-- Lives in `mcp-server/`, grew out of Exercise 1.
-- Every tool calls a service function; none touches the data layer or the database directly.
-- It carries a user, and enforces exactly the same authorization rules as the HTTP API.
+- Lives in `mcp-server/server.js` (JavaScript, grown out of Exercise 1).
+- Every project tool calls `services/` directly; none touches `db.js` or writes SQL.
+- Authenticates via `MCP_TOKEN` resolved through `services/auth.js` (`getUserBySessionToken`) and enforces the exact same ownership rules as the HTTP API.
 - Adding a tool means adding a row to the table in `SPEC.md` too.
 
 ## Tests and coverage
 - Every acceptance criterion in `SPEC.md` has an id like `AC-3`, and a test whose title contains that id.
-- The coverage gate runs in CI: 100% of the service layer, 80% overall.
+- The coverage gate runs in CI: 100% lines/functions/branches on `services/**`, 80%+ lines on `src/**`.
 - A test is evidence. Changing a test so the code passes destroys the evidence.
 
 ## Always ask before

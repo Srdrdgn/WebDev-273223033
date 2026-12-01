@@ -5,8 +5,10 @@
 Run:
 
 ```bash
-python3 mcp-server/server.py
+npm run mcp
 ```
+
+(Or directly `node mcp-server/server.js`.)
 
 The server reads JSON-RPC messages from standard input and writes JSON-RPC responses to standard output.
 
@@ -35,7 +37,7 @@ Example:
 ## Run the checker
 
 ```bash
-node mcp-server/check.mjs -- python3 mcp-server/server.py
+node mcp-server/check.mjs -- npm run --silent mcp
 ```
 
 The expected result is: 12/12 checks passed.
@@ -51,3 +53,4 @@ Gemini can discover the server and its two tools with `/mcp`.
 | Date | Task / Description | Tokens / Stats |
 | --- | --- | --- |
 | 2026-10-20 | Exercise 2: Writing SPEC.md and setting up project specs | Session tokens: /stats |
+| 2026-12-01 | Full JavaScript app, auth, Gemini summary, JS MCP server, UI, and tests | Completed via Antigravity |
